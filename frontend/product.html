@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Product Details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="top-search">
+
+<div class="search-box">
+<input type="text" id="searchAgain" placeholder="Search again">
+<button onclick="searchAgain()">🔍</button>
+</div>
+
+</div>
+
+<div class="product-container">
+
+<div class="product-card">
+<img src="https://via.placeholder.com/150" alt="product">
+<h4 id="productTitle">Product Name</h4>
+<p>Live product details from Amazon API</p>
+</div>
+
+<div class="product-details">
+
+<div class="table-header">
+<span>Platform</span>
+<span>Price</span>
+<span>Ratings</span>
+<span>Action</span>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name");
+
+if(name){
+document.getElementById("productTitle").innerText = name;
+loadProduct(name);
+}
+
+function loadProduct(productName){
+
+fetch("http://localhost:5000/search?name=" + productName)
+
+.then(res => res.json())
+
+.then(data => {
+
+document.querySelector(".product-card img").src = data.image;
+document.getElementById("productTitle").innerText = data.title;
+
+const container = document.querySelector(".product-details");
+
+container.innerHTML = `
+
+<div class="table-header">
+<span>Platform</span>
+<span>Price</span>
+<span>Ratings</span>
+<span>Action</span>
+</div>
+
+<div class="table-row">
+<span>Amazon 🏆</span>
+<span>${data.price}</span>
+<span>${data.rating} ⭐</span>
+<button onclick="window.open('${data.amazonLink}','_blank')">View</button>
+</div>
+
+<div class="table-row">
+<span>Flipkart</span>
+<span>Check on site</span>
+<span>-</span>
+<button onclick="window.open('${data.flipkartLink}','_blank')">View</button>
+</div>
+
+<h3>Product Details</h3>
+<p>Total Reviews: ${data.reviews}</p>
+
+`;
+
+})
+
+.catch(error => {
+
+console.error(error);
+alert("Failed to load product data");
+
+});
+
+}
+
+function searchAgain(){
+
+const value = document.getElementById("searchAgain").value.trim();
+
+if(value.length > 0){
+window.location.href = "product.html?name=" + encodeURIComponent(value);
+}
+
+}
+
+</script>
+
+</body>
+</html>
